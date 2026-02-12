@@ -1,0 +1,32 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ruilian
+      POSTGRES_USER: ruilian
+      POSTGRES_PASSWORD: ruilian_pass
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    restart: unless-stopped
+
+  api:
+    build:
+      context: ./server
+    environment:
+      PORT: "3000"
+      DATABASE_URL: postgresql://ruilian:ruilian_pass@db:5432/ruilian
+    depends_on:
+      - db
+    restart: unless-stopped
+
+  web:
+    build:
+      context: .
+    ports:
+      - "8080:80"
+    depends_on:
+      - api
+    restart: unless-stopped
+
+volumes:
+  pgdata:
